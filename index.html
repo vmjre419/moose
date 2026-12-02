@@ -682,7 +682,7 @@ textarea.inp{min-height:130px;resize:vertical;line-height:1.6}
 {
 /* ================= 설정 (선생님이 바꿔도 되는 부분) ================= */
 const APP_NAME = '무스타그램';
-const API_URL = 'https://script.google.com/macros/s/AKfycbyX2yMrHWqq785-IhpJDQNtRAU8vgnChG56uxHWE0SF7LXRXslMMdizEUyyG19gevq0/exec'; // ← 앱스 스크립트 웹 앱 주소(…/exec)를 여기에 붙여 넣어요. 비어 있으면 체험 모드예요.
+const API_URL = 'https://script.google.com/macros/s/AKfycbxVIKbeDES_JxLaf-nsd2OE_0B1UrOztBurlfxKYXHd6so8dnT6Gj7KD0fRKr9HBZpg/exec'; // ← 앱스 스크립트 웹 앱 주소(…/exec)를 여기에 붙여 넣어요. 비어 있으면 체험 모드예요.
 const TAGLINE = '무엇이든 스스로 기록하고, 무스 뿔처럼 해마다 쑥쑥 자라요!';
 const BRAND = { // 무스타그램 소개 화면
   intro:'무스타그램은 내 일상을 스스로 기록하고, 경험을 돌아보며, 나만의 속도로 자라는 공간이에요.',
@@ -1106,6 +1106,21 @@ function ask(title, fields, ok='저장'){
     o.querySelector('[data-r="1"]').onclick=()=>done(collect());
     o.querySelector('[data-r="0"]').onclick=()=>done(null);
     setTimeout(()=>f.elements[0]&&f.elements[0].focus(),50);
+  });
+}
+/* 있었던 날 고르기 창 */
+function dateBox(cur, who){
+  return new Promise(res=>{
+    let v=cur; const today=isoDay(Date.now());
+    const body=()=>{ const [y,m,d]=v.split('-').map(Number), w='일월화수목금토'[new Date(y,m-1,d).getDay()], ch=(n,l)=>`<button class="${v===dayAgo(n)?'on':''}" data-v="${dayAgo(n)}">${l}</button>`;
+      return `<h3>📅 언제 있었던 일이에요?</h3>${who?`<p class="mini">${esc(who)}</p>`:''}<div class="seg">${ch(0,'오늘')}${ch(1,'어제')}${ch(2,'그저께')}</div>
+       <label class="evpick" style="margin-top:8px"><span>🗓️ 다른 날</span><input type="date" value="${v}" max="${today}" min="${dayAgo(365)}"></label>
+       <p class="evnow"><b>${y}년 ${m}월 ${d}일 ${w}요일</b></p><button class="blue" data-r="1">이 날로 바꾸기</button><button data-r="0">취소</button>`; };
+    const o=overlay(`<div class="dlg dbx">${body()}</div>`, true), box=o.querySelector('.dbx');
+    const wire=()=>{ box.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{ v=b.dataset.v; box.innerHTML=body(); wire(); });
+      box.querySelector('input').onchange=e=>{ let x=e.target.value; if(!x) return; if(x>today){ x=today; toast('앞으로 올 날은 고를 수 없어요'); } v=x; box.innerHTML=body(); wire(); };
+      box.querySelector('[data-r="1"]').onclick=()=>{ o.remove(); res(v); }; box.querySelector('[data-r="0"]').onclick=()=>{ o.remove(); res(null); }; };
+    wire();
   });
 }
 function actionSheet(items, title){
@@ -1609,8 +1624,8 @@ function createView(){
   const d=draft(), lv=(S.me.level&&LEVELS[S.me.level])?S.me.level:'leaf', ed=!!d.editId;
   const photos0 = ed ? (d.keep.length?`<div class="pv">${d.keep.map(s=>`<div class="pvi"><img src="${esc(s)}" alt=""></div>`).join('')}</div><p class="mini" style="margin:8px 0 0">사진은 고칠 수 없어요. 글·태그·스타그램만 고쳐요.</p>`:'<p class="mini" style="margin:0">사진 없는 글이에요.</p>')
     : d.imgs.length
-    ? `<div class="pv">${d.imgs.map((s,i)=>`<div class="pvi"><img src="${s}" alt=""><button class="rm" data-act="rmimg" data-i="${i}" aria-label="사진 빼기">${I.x}</button></div>`).join('')}${d.imgs.length<4?`<label class="pvadd" aria-label="사진 더하기">＋<input type="file" accept="image/*" multiple hidden data-file></label>`:''}</div>`
-    : `<label class="drop">${mimg('m-camera','dropm')}<b>사진 고르기</b><span>4장까지 · 사진 없이 글만 올려도 돼요</span><input type="file" accept="image/*" multiple hidden data-file></label>`;
+    ? `<div class="pv">${d.imgs.map((s,i)=>`<div class="pvi"><img src="${s}" alt=""><button class="rm" data-act="rmimg" data-i="${i}" aria-label="사진 빼기">${I.x}</button></div>`).join('')}${d.imgs.length<MAXIMG?`<label class="pvadd" aria-label="사진 더하기">＋<input type="file" accept="image/*" multiple hidden data-file></label>`:''}</div>`
+    : `<label class="drop">${mimg('m-camera','dropm')}<b>사진 고르기</b><span>10장까지 · 사진 없이 글만 올려도 돼요</span><input type="file" accept="image/*" multiple hidden data-file></label>`;
   const photos = photos0;
   const vpick = ed ? '' : d.vid ? `<div class="vprev">${vidHtml(d.vid.url)}<button class="rm" data-act="rmvid" aria-label="영상 빼기">${I.x}</button><span class="mini">🎬 ${d.vid.sec}초 영상</span></div>`
     : `<label class="vdrop">${mimg('m-camera3','vdm')}<span><b>🎬 영상 올리기</b><br><small>1분 이하 · 20MB까지 · 영상 1개</small></span><input type="file" accept="video/*" hidden data-vfile></label>`;
@@ -1645,6 +1660,7 @@ function composeText(){
   if ((lv==='seed'||lv==='sprout') && d.mode==='frame' && !d.editId){ if(!d.cat) return ''; return frameText(); }
   return d.text.trim();
 }
+const MAXIMG=10; /* 한 글에 사진 최대 10장 */
 function compress(file, M=1080){
   return new Promise((res,rej)=>{
     const url=URL.createObjectURL(file), img=new Image();
@@ -2233,8 +2249,10 @@ const ACT={
     items.push({k:'prof',label:'프로필 보기'});
     if(!mine) items.push({k:'dm',label:'💌 메시지 보내기'});
     if(!mine&&!isT()){ items.push({k:'rep',label:'🚩 신고하기',cls:'red'}); if(U(p.authorId).role!=='teacher') items.push({k:'block',label:'🚫 차단하기',cls:'red'}); }
+    if(mine||isT()) items.push({k:'date',label:'📅 날짜 고치기'});
     if(mine||isT()) items.push({k:'del',label:'🗑️ 삭제',cls:'red'});
     const k=await actionSheet(items);
+    if(k==='date'){ const v=await dateBox(evDay(p), mine?'':`${U(p.authorId).name}의 글`); if(!v||v===evDay(p)) return; const r=await call('setPostDate',p.id,v); p.date=(r&&r.date)||v; refreshCard(p.id); if(S.screen==='post'||S.screen==='profile') render(true); const [,m,d]=p.date.split('-').map(Number); toast(`📅 ${m}월 ${d}일로 바꿨어요`); }
     if(k==='edit'){ S.draft={imgs:[], keep:p.images.slice(), text:p.text, frames:{}, cat:p.cat, tags:p.tags.slice(), vis:p.visibility, face:false, asked:false, free:true, orig:null, editId:p.id, date:evDay(p), dateSet:true}; go('create'); }
     if(k==='tts') speak(`${U(p.authorId).name}의 ${p.cat}. ${p.text}`);
     if(k==='rep') reportFlow('post', p.id, p.authorId, p.text||'(사진)');
@@ -2362,8 +2380,8 @@ document.addEventListener('change', async e=>{
   if(ch==='pfcm'){ S.params={...S.params, cm:t.checked}; render(true); }
   if(t.hasAttribute('data-vfile')){ const f=t.files&&t.files[0]; if(!f) return; busy(true,'영상 준비 중...'); try{ draft().vid=await readVideo(f); }catch(err){ toast(err.message); } busy(false); render(true); }
   if(t.hasAttribute('data-file')){
-    const d=draft(), files=[...t.files].slice(0,4-d.imgs.length);
-    if(t.files.length>files.length) toast('사진은 4장까지 올릴 수 있어요');
+    const d=draft(), files=[...t.files].slice(0,MAXIMG-d.imgs.length);
+    if(t.files.length>files.length) toast(`사진은 ${MAXIMG}장까지 올릴 수 있어요`);
     busy(true,'사진 준비 중...');
     let pd='';
     for(const f of files){ try{ if(!pd) pd=await photoDay(f); d.imgs.push(await compress(f)); }catch(err){ toast(err.message); } }
@@ -2469,6 +2487,7 @@ const Demo = (()=>{
       notices:T?[]:[...reports.filter(r=>Date.now()-new Date(r.createdAt)<7*864e5&&((r.by===me.id&&(r.kind==='flag'||r.kind==='privacy'))||(r.targetAuthor===me.id&&r.status==='hidden'))).map(r=>({id:r.id,kind:r.by===me.id?r.kind:'reported',text:r.preview,at:r.createdAt})), ...msgs.filter(m=>m.from==='admin'&&m.to===me.id&&Date.now()-new Date(m.createdAt)<7*864e5).map(m=>({id:m.id,kind:'admin',text:m.text,at:m.createdAt}))].sort((a,b)=>a.at<b.at?1:-1),
       left:T?users.filter(u=>u.status==='left').map(u=>({...pub(u,me),leftAt:u.leftAt})):[],
       pending:T?users.filter(u=>u.status==='pending').map(u=>({...pub(u,me),createdAt:u.createdAt,quiz:u.quiz})):[], settings:T?settings:{topic:settings.topic,badwords:settings.badwords,aiOn:settings.aiOn,pdm:settings.pdm,rhide:settings.rhide,pplace:settings.pplace,pschool:settings.pschool,pgrade:settings.pgrade,toff:settings.toff,push:settings.pushes[me.id]||{}}, reels:reelsT}; },
+    setPostDate(t,id,v){ const me=need(t); const p=posts.find(x=>x.id===id); if(!p||(p.authorId!==me.id&&me.role!=='teacher')) throw new Error('고칠 수 없어요.'); let d=String(v||'').slice(0,10); const td=isoDay(Date.now()); if(!/^\d{4}-\d{2}-\d{2}$/.test(d)) d=td; if(d>td) d=td; p.date=d; return {ok:true,date:d}; },
     updatePost(t,id,d){ const me=need(t); const p=posts.find(x=>x.id===id); if(!p||(p.authorId!==me.id&&me.role!=='teacher')) throw new Error('고칠 수 없어요.'); p.text=String(d.text||''); p.cat=d.cat; p.tags=(d.tags||[]).slice(0,5); p.visibility=d.visibility==='teacher'?'teacher':'class'; if(d.date) p.date=String(d.date).slice(0,10); p.editedAt=iso(Date.now()); return {ok:true}; },
     report(t,d){ const me=need(t); reports.unshift({id:nid('r'),kind:d.kind,reason:d.reason||'',preview:d.preview||'',targetId:d.targetId||'',targetAuthor:d.targetAuthor||'',by:me.id,correct:d.correct===true?'correct':d.correct===false?'wrong':'',clicked:!!d.clicked,status:['post','comment','user','reel'].includes(d.kind)?'open':'done',createdAt:iso(Date.now())}); return {ok:true}; },
     blockUser(t,id,on){ const me=need(t); me.blocked=me.blocked.filter(x=>x!==id); if(on) me.blocked.push(id); return {ok:true,blocked:me.blocked.slice()}; },
