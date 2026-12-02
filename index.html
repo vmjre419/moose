@@ -120,6 +120,11 @@ svg.f{fill:currentColor}
 .agrp>section[data-g]{display:none}.agrp.g-check>[data-g=check],.agrp.g-practice>[data-g=practice],.agrp.g-students>[data-g=students],.agrp.g-content>[data-g=content],.agrp.g-settings>[data-g=settings]{display:block}
 .pc{margin:2px 16px 0;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 time{display:block;padding:4px 16px 0;font-size:12px;color:var(--sub)}
+.evl{margin:6px 16px 0;font-size:13px;font-weight:700;color:#a0571b}
+.evd .seg{margin-bottom:8px}
+.evpick{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1.5px dashed #e7cfb3;border-radius:14px;background:#fffaf3;font-weight:700;font-size:14px}
+.evpick input{font:inherit;font-size:15px;padding:6px 8px;border:1px solid #e2cdb3;border-radius:10px;background:#fff;color:#3b2a1d}
+.evnow{margin:8px 2px 0;font-size:14px;color:#6b5848}.evnow b{color:#a0571b}
 .end{text-align:center;color:var(--sub);font-size:14px;padding:18px 0 24px;margin:0;font-family:var(--hf)}
 .empty{text-align:center;padding:52px 24px;color:var(--sub)}
 .empty b{display:block;color:var(--ink);font-size:21px;margin:10px 0 4px}
@@ -662,6 +667,10 @@ textarea.inp{min-height:130px;resize:vertical;line-height:1.6}
   .pf .cat{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .kpi div,.bar i,.emocnt span,.pfp .cs{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
+
+/* 밝은 상자는 어떤 테마(밤하늘·다크)에서도 진한 글씨로 */
+.evpick,.phint,.pitem.dg,.hbox,.nit.admin,.admrow,.wfr,.cend.ok,.cend.no,.pdone.red,.mtip,.fsite,.fbar,.fbar button,.lkinfo,.lcq,.board,.login .lbox,.kpi div,.pfp .cs{color:#3b2a1d}
+.evpick .mini,.evpick small,.phint .mini,.phint small,.pitem.dg .mini,.pitem.dg small,.hbox .mini,.hbox small,.nit.admin .mini,.nit.admin small,.admrow .mini,.admrow small,.wfr .mini,.wfr small,.cend.ok .mini,.cend.ok small,.cend.no .mini,.cend.no small,.pdone.red .mini,.pdone.red small,.mtip .mini,.mtip small,.fsite .mini,.fsite small,.fbar .mini,.fbar small,.fbar button .mini,.fbar button small,.lkinfo .mini,.lkinfo small,.lcq .mini,.lcq small,.board .mini,.board small,.login .lbox .mini,.login .lbox small,.kpi div .mini,.kpi div small,.pfp .cs .mini,.pfp .cs small{color:#6b5848}
 </style>
 </head>
 <body>
@@ -670,7 +679,7 @@ textarea.inp{min-height:130px;resize:vertical;line-height:1.6}
 {
 /* ================= 설정 (선생님이 바꿔도 되는 부분) ================= */
 const APP_NAME = '무스타그램';
-const API_URL = 'https://script.google.com/macros/s/AKfycbztLGlRj7xSXsJMaRKcCQzCA0ZczXCCNwl7IDpzlD9RmBCiuko_0n3IxnatEg5vk-Bv/exec'; // ← 앱스 스크립트 웹 앱 주소(…/exec)를 여기에 붙여 넣어요. 비어 있으면 체험 모드예요.
+const API_URL = 'https://script.google.com/macros/s/AKfycbyX2yMrHWqq785-IhpJDQNtRAU8vgnChG56uxHWE0SF7LXRXslMMdizEUyyG19gevq0/exec'; // ← 앱스 스크립트 웹 앱 주소(…/exec)를 여기에 붙여 넣어요. 비어 있으면 체험 모드예요.
 const TAGLINE = '무엇이든 스스로 기록하고, 무스 뿔처럼 해마다 쑥쑥 자라요!';
 const BRAND = { // 무스타그램 소개 화면
   intro:'무스타그램은 내 일상을 스스로 기록하고, 경험을 돌아보며, 나만의 속도로 자라는 공간이에요.',
@@ -1060,6 +1069,16 @@ function ago(iso){
 }
 const ymd = d => { d=new Date(d); return `${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}`; };
 const isoDay = d => { d=new Date(d); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
+/* 있었던 날(행사 날짜): 없으면 올린 날 */
+const evDay = p => (p.date && /^\d{4}-\d{2}-\d{2}$/.test(p.date)) ? p.date : isoDay(p.createdAt);
+const evTime = p => new Date(evDay(p)+'T12:00:00');
+const dayAgo = n => isoDay(Date.now()-n*864e5);
+function evLabel(p){ const e=evDay(p); if(e===isoDay(p.createdAt)) return ''; const [y,m,d]=e.split('-').map(Number); const t=new Date(); return `📅 ${y!==t.getFullYear()?y+'년 ':''}${m}월 ${d}일에 있었던 일`; }
+/* 사진 속 찍은 날짜(EXIF) 읽기 */
+async function photoDay(file){
+  try{ if(!/jpe?g|heic|heif/i.test(file.type||file.name)) return ''; const buf=await file.slice(0,131072).arrayBuffer(); const s=new TextDecoder('latin1').decode(new Uint8Array(buf));
+    const m=s.match(/(20\d\d):([01]\d):([0-3]\d) [0-2]\d:[0-5]\d:[0-5]\d/); if(!m) return ''; const v=`${m[1]}-${m[2]}-${m[3]}`; return (v<=isoDay(Date.now()) && v>=dayAgo(365)) ? v : ''; }catch(e){ return ''; }
+}
 function toast(m){ document.querySelectorAll('.toast').forEach(t=>t.remove()); const t=document.createElement('div'); t.className='toast'; t.innerHTML='<img src="assets/m-wink.webp" alt=""><span></span>'; t.querySelector('span').textContent=m; document.body.appendChild(t); setTimeout(()=>t.remove(), 2600); }
 function busy(on, msg){ let b=document.querySelector('.busy'); if(!on){ b&&b.remove(); return; } if(!b){ b=document.createElement('div'); b.className='busy'; document.body.appendChild(b);} b.innerHTML=`<div style="text-align:center"><div class="spin">${mimg('m-loading')}</div>${esc(msg||'잠깐만요...')}</div>`; }
 function overlay(html, center){
@@ -1416,7 +1435,7 @@ function postCard(p){
   ${last||cs.length>1?'<div class="cprev">':''}${last?`<p class="pc"><b class="nmk c">${esc(U(last.authorId).name)}</b><i class="sep">|</i>${esc(last.text)}</p>`:''}
   ${cs.length>1?`<button class="allc" data-act="comments" data-id="${esc(p.id)}">댓글 ${cs.length}개 모두 보기</button>`:''}${last||cs.length>1?'</div>':''}
   ${!cs.length?`<button class="allc fc" data-act="comments" data-id="${esc(p.id)}">${mimg('m-shy','fcm')}첫 댓글을 남겨 보세요</button>`:''}
-  <time datetime="${esc(p.createdAt)}">${ago(p.createdAt)}${p.editedAt?' · 고침':''}</time></article>`;
+  ${evLabel(p)?`<p class="evl">${evLabel(p)}</p>`:''}<time datetime="${esc(p.createdAt)}">${evLabel(p)?'올린 때 ':''}${ago(p.createdAt)}${p.editedAt?' · 고침':''}</time></article>`;
 }
 function bindTracks(){
   app.querySelectorAll('.track').forEach(tr=>{
@@ -1561,7 +1580,7 @@ function editView(){
   <div class="sec"><h3>💬 한 줄 소개</h3><textarea class="inp" data-bind="bio" maxlength="80" placeholder="나를 한 줄로 소개해요" style="min-height:80px">${esc(d.bio)}</textarea></div>`;
 }
 /* 올리기 */
-function draft(){ return S.draft || (S.draft={imgs:[], text:'', frames:{}, cat:'', tags:[], vis:'class', face:false, asked:false, free:false, mode:store.get(wModeKey())==='frame'?'frame':'free', orig:null, editId:null, keep:[]}); }
+function draft(){ return S.draft || (S.draft={imgs:[], text:'', frames:{}, cat:'', tags:[], vis:'class', face:false, asked:false, free:false, mode:store.get(wModeKey())==='frame'?'frame':'free', orig:null, editId:null, keep:[], date:isoDay(Date.now()), dateSet:false}); }
 /* 문구 틀: 씨앗=짧은 3줄, 새싹=육하원칙 */
 function frameList(lv, cat){ lv=lv||S.me.level||'leaf'; if(lv==='sprout') return (SPROUT_FRAMES[cat]||[]).map(f=>({lab:f[0],a:f[1],b:f[2],ph:f[3],emo:!!f[4]})); return (FRAMES[cat]||[]).map(f=>({lab:'',a:f[0],b:f[1],ph:f[2],emo:!!f[3]})); }
 function josa(w, m){ const c=String(w||'').trim().replace(/[』」\)\]"']+$/,'').slice(-1).charCodeAt(0); const has=c>=0xAC00&&c<=0xD7A3?(c-0xAC00)%28:0; const P={'을':['을','를'],'이':['이','가'],'은':['은','는'],'와':['과','와'],'로':[has&&has!==8?'으로':'로','로']}[m]; if(!P) return m; return m==='로'?P[0]:(has?P[0]:P[1]); }
@@ -1589,6 +1608,7 @@ function createView(){
   return `<header class="top"><button class="ib" data-act="cancelc" aria-label="닫기">${I.x}</button><h1 class="ttl">${ed?'글 고치기':'새 글 올리기'}</h1><button class="share" data-act="submit">${ed?'저장':'올리기'}</button></header>
   <div class="sec"><h3>어떤 스타그램인가요? <em>꼭 골라요</em></h3><div class="catpick">${CATS.map(c=>`<button class="${d.cat===c.k?'on':''}" style="${cvars(c.k)}" data-act="catpick" data-c="${esc(c.k)}"><span class="cmo">${mimg(CAT_MOOSE[c.k])}${catIc(c.k,'bdg')}</span><span><b>${esc(c.k)}</b><small>${esc(c.d)}</small></span></button>`).join('')}</div></div>
   <div class="sec">${photos}${vpick}</div>
+  ${dateSec(d)}
   <div class="sec"><h3>✏️ 글쓰기</h3>${wr}${d.cat?`<button class="btn polish" data-act="polish">✨ 글 다듬기 <small>맞춤법·고운 말 확인</small></button>`:''}</div>
   <div class="sec"><h3># 나만의 태그</h3><form class="taginp" data-form="mytag"><input class="inp" name="t" placeholder="예) 소금빵, 친구랑" maxlength="15" autocomplete="off"><button class="btn">추가</button></form>
    ${S.tags.length?`<div class="chips" style="margin-top:10px">${S.tags.filter(t=>!d.tags.includes(t.name)).map(t=>`<button class="chip" data-act="addtag" data-t="${esc(t.name)}">+ #${esc(t.name)}</button>`).join('')}</div>`:''}
@@ -1596,6 +1616,13 @@ function createView(){
   <div class="sec"><h3>👀 누가 볼 수 있나요?</h3><div class="seg"><button class="${d.vis==='class'?'on':''}" data-act="vis" data-v="class">👥 우리 반 모두</button><button class="${d.vis==='teacher'?'on':''}" data-act="vis" data-v="teacher">🔒 선생님만</button></div></div>
   ${d.imgs.length?`<div class="sec"><label class="chk"><input type="checkbox" data-bind="face" ${d.face?'checked':''}> 사진에 친구 얼굴이 나왔어요</label>${d.face?`<label class="chk ask"><input type="checkbox" data-bind="asked" ${d.asked?'checked':''}> 친구에게 올려도 되는지 물어봤어요</label>`:''}</div>`:''}
   <div style="padding:4px 12px 28px"><button class="btn blue w" data-act="submit">${ed?'💾 저장하기':'🦌 올리기'}</button></div>`;
+}
+function dateSec(d){
+  const today=isoDay(Date.now()), ch=(n,l)=>{ const v=dayAgo(n); return `<button class="${d.date===v?'on':''}" data-act="evday" data-v="${v}">${l}</button>`; };
+  const [y,m,dd]=d.date.split('-').map(Number), wk='일월화수목금토'[new Date(d.date+'T12:00:00').getDay()];
+  return `<div class="sec evd"><h3>📅 언제 있었던 일이에요?</h3><div class="seg">${ch(0,'오늘')}${ch(1,'어제')}${ch(2,'그저께')}</div>
+   <label class="evpick"><span>🗓️ 다른 날 고르기</span><input type="date" data-change="evday" value="${esc(d.date)}" max="${today}" min="${dayAgo(365)}" aria-label="있었던 날"></label>
+   <p class="evnow"><b>${m}월 ${dd}일 (${wk})</b>${d.date===today?' · 오늘 있었던 일':' 에 있었던 일로 올라가요'}</p></div>`;
 }
 function composeText(){
   const d=draft(), lv=S.me.level||'leaf';
@@ -1620,8 +1647,8 @@ async function submitPost(){
   if(!d.editId && !await etiquette()) return;
   busy(true, d.editId?'저장하는 중...':d.vid?'영상 올리는 중... (조금 걸려요)':'올리는 중...');
   try{
-    if(d.editId) await call('updatePost', d.editId, {text, cat:d.cat, tags:d.tags, visibility:d.vis});
-    else await call('createPost', {text, original:d.orig||text, cat:d.cat, tags:d.tags, visibility:d.vis, level:S.me.level||'leaf', images:d.imgs.map((s,i)=>({name:`photo${i+1}.jpg`, mime:'image/jpeg', data:s.split(',')[1]})), video:d.vid?{name:d.vid.name, mime:d.vid.mime, data:d.vid.data}:null});
+    if(d.editId) await call('updatePost', d.editId, {text, cat:d.cat, tags:d.tags, visibility:d.vis, date:d.date});
+    else await call('createPost', {text, date:d.date, original:d.orig||text, cat:d.cat, tags:d.tags, visibility:d.vis, level:S.me.level||'leaf', images:d.imgs.map((s,i)=>({name:`photo${i+1}.jpg`, mime:'image/jpeg', data:s.split(',')[1]})), video:d.vid?{name:d.vid.name, mime:d.vid.mime, data:d.vid.data}:null});
     const c=d.cat, ed=d.editId; S.draft=null; await loadFeed(); busy(false);
     if(ed){ back(); toast('고쳤어요 ✏️'); } else { S.hist=[]; S.cat=''; go('home',{},false); cheer(`${CAT(c).e} ${c}에 올렸어요!`); }
   }catch(e){ busy(false); }
@@ -1698,7 +1725,7 @@ function portfolioView(){
   if(!S.pf) return top+empty(mimg('m-loading','emp'),'기록을 모으는 중...','');
   const pcs=id=>S.pf.comments.filter(c=>c.postId===id);
   const people=all?S.userList.filter(u=>u.role==='student'&&!u.archived):[U(S.params.id)];
-  return top + people.map(u=>pfArticle(u, S.pf.posts.filter(p=>p.authorId===u.id && cats.includes(p.cat) && new Date(p.createdAt)>=from && new Date(p.createdAt)<=to), pcs, label, cats, withC)).join('');
+  return top + people.map(u=>pfArticle(u, S.pf.posts.filter(p=>p.authorId===u.id && cats.includes(p.cat) && evTime(p)>=from && evTime(p)<=to).sort((a,b)=>evDay(a).localeCompare(evDay(b))||String(a.createdAt).localeCompare(String(b.createdAt))), pcs, label, cats, withC)).join('');
 }
 function pfArticle(u, list, pcs, label, cats, withC){
   const photos=list.reduce((s,p)=>s+p.images.length,0), likes=list.reduce((s,p)=>s+p.likes.length,0), cms=list.reduce((s,p)=>s+pcs(p.id).length,0);
@@ -1717,7 +1744,7 @@ function pfArticle(u, list, pcs, label, cats, withC){
    ${k?`<h3>✏️ 글 길이 변화</h3><div class="mini" style="font-size:14px;color:#3b2a1d">처음 ${k}개 글 평균 <b>${early}자</b> → 최근 ${k}개 글 평균 <b>${late}자</b> ${late>early?'📈 늘었어요':late<early?'':'· 비슷해요'}</div>`:''}
    ${tags.length?`<h3># 자주 쓴 태그</h3><div class="tg" style="color:#a0571b;font-size:14px">${tags.map(([t,n])=>`#${esc(t)}(${n})`).join('  ')}</div>`:''}
    <h3>📸 게시물 모아 보기 (${list.length}개)</h3>
-   ${list.length?list.map(p=>`<div class="pfp"><div class="m"><b style="color:#3b2a1d">${ymd(p.createdAt)}</b>${catPill(p.cat)}${p.visibility==='teacher'?'<span>🔒 선생님만</span>':''}${p.level&&LEVELS[p.level]?`<span>${LEVELS[p.level]}</span>`:''}<span>❤️ ${p.likes.length}</span></div>
+   ${list.length?list.map(p=>`<div class="pfp"><div class="m"><b style="color:#3b2a1d">${ymd(evTime(p))}</b>${catPill(p.cat)}${p.visibility==='teacher'?'<span>🔒 선생님만</span>':''}${p.level&&LEVELS[p.level]?`<span>${LEVELS[p.level]}</span>`:''}<span>❤️ ${p.likes.length}</span></div>
      ${p.video?`<div class="mini pvid">🎬 영상: <a href="${esc(p.video)}" target="_blank" rel="noopener">${/^data:|^blob:/.test(p.video)?'(체험판 영상)':esc(p.video)}</a></div>`:''}${p.images.length?`<div class="ims">${p.images.map(s=>`<img src="${esc(s)}" alt="">`).join('')}</div>`:''}
      ${p.text?`<p>${esc(p.text)}</p>`:''}${p.original&&p.original!==p.text?`<p class="orig">처음 쓴 글: ${esc(p.original)}</p>`:''}${p.tags.length?`<div class="tg">${p.tags.map(t=>'#'+esc(t)).join(' ')}</div>`:''}
      ${withC&&pcs(p.id).length?`<div class="cs">${pcs(p.id).map(c=>`<div><b>${esc(U(c.authorId).name)}</b> ${esc(c.text)}</div>`).join('')}</div>`:''}</div>`).join(''):'<div class="mini">이 기간에 올린 글이 없어요.</div>'}
@@ -1912,7 +1939,9 @@ const isEasy=()=>!isT()&&['seed','sprout'].includes(S.me.level);
 const convKey=()=>'moose_pdmc_'+(S.me&&S.me.id);
 function convs(){ try{ return JSON.parse(store.get(convKey())||'{}'); }catch(e){ return {}; } }
 function saveConv(id,cv){ if(S.params.pv){ S.pvConv=cv; return; } const a=convs(); a[id]=cv; store.set(convKey(), JSON.stringify(a)); }
-function getConv(id){ if(S.params.pv) return S.pvConv||(S.pvConv={path:[],cur:'s',end:null,lose:false,at:Date.now(),tree:useTree(PDM(id)||{}),g:Math.random()<.5?'f':'m'}); const a=convs(); return a[id]||{path:[],cur:'s',end:null,lose:false,at:Date.now(),tree:useTree(PDM(id)||{}),g:Math.random()<.5?'f':'m'}; }
+/* 별빛구름 사진: 한 대화에는 성별 하나만 (처음 정한 걸 계속 씀) */
+function convG(id){ const k='moose_pdmg_'+(S.me&&S.me.id)+'_'+id; let g=store.get(k); if(g!=='f'&&g!=='m'){ g=Math.random()<.5?'f':'m'; store.set(k,g); } return g; }
+function getConv(id){ if(S.params.pv) return S.pvConv||(S.pvConv={path:[],cur:'s',end:null,lose:false,at:Date.now(),tree:useTree(PDM(id)||{}),g:Math.random()<.5?'f':'m'}); const a=convs(); const c=a[id]||{path:[],cur:'s',end:null,lose:false,at:Date.now(),tree:useTree(PDM(id)||{})}; if(c.g!=='f'&&c.g!=='m') c.g=convG(id); return c; }
 const useTree=d=>!!PDM_TREE[d.id]&&(isT()||S.me.level==='leaf'||!S.me.level);
 function pNode(d,id,tree){ const T=PDM_TREE[d.id]; if(tree===undefined) tree=useTree(d);
   if(id==='s') return {s:d.msgs, c:tree&&T?T.c0:d.replies.map(r=>[r.t, d.scam?(r.good?'safe':'hurt'):(r.good?'ok':'oops'), r.good?1:-1, d.scam&&!r.good])};
@@ -2190,7 +2219,7 @@ const ACT={
     if(!mine&&!isT()){ items.push({k:'rep',label:'🚩 신고하기',cls:'red'}); if(U(p.authorId).role!=='teacher') items.push({k:'block',label:'🚫 차단하기',cls:'red'}); }
     if(mine||isT()) items.push({k:'del',label:'🗑️ 삭제',cls:'red'});
     const k=await actionSheet(items);
-    if(k==='edit'){ S.draft={imgs:[], keep:p.images.slice(), text:p.text, frames:{}, cat:p.cat, tags:p.tags.slice(), vis:p.visibility, face:false, asked:false, free:true, orig:null, editId:p.id}; go('create'); }
+    if(k==='edit'){ S.draft={imgs:[], keep:p.images.slice(), text:p.text, frames:{}, cat:p.cat, tags:p.tags.slice(), vis:p.visibility, face:false, asked:false, free:true, orig:null, editId:p.id, date:evDay(p), dateSet:true}; go('create'); }
     if(k==='tts') speak(`${U(p.authorId).name}의 ${p.cat}. ${p.text}`);
     if(k==='rep') reportFlow('post', p.id, p.authorId, p.text||'(사진)');
     if(k==='block') blockFlow(p.authorId, true);
@@ -2219,7 +2248,7 @@ const ACT={
   rtts:t=>{ const r=RL(t.dataset.id); if(r) speak(r.type==='ad'?`광고. ${r.title}. ${r.text}`:`${r.title}. ${r.author||''}. ${r.text}`); },
   rrep:t=>{ const r=RL(t.dataset.id); if(r) reportFlow('reel', r.id, '', r.title); },
   adrep:t=>adReport(t.dataset.id),
-  pchat:t=>{ const id=t.dataset.id, pv=!!t.dataset.pv; S.pdRev=null; clearTimeout(S.pdRevT); if(pv) S.pvConv=null; else if(pdmPending().some(d=>d.id===id)){ const a=convs(); if(a[id]&&a[id].end){ delete a[id]; store.set(convKey(),JSON.stringify(a)); } } go('pchat',{id, pv:pv?1:0}); const c0=getConv(id); if(!c0.end&&!c0.path.length) startReveal(); },
+  pchat:t=>{ const id=t.dataset.id, pv=!!t.dataset.pv; S.pdRev=null; clearTimeout(S.pdRevT); if(pv) S.pvConv=null; else if(pdmPending().some(d=>d.id===id)){ const a=convs(); if(a[id]&&a[id].end){ delete a[id]; store.set(convKey(),JSON.stringify(a)); store.set('moose_pdmg_'+(S.me&&S.me.id)+'_'+id,null); } } go('pchat',{id, pv:pv?1:0}); const c0=getConv(id); if(!c0.end&&!c0.path.length) startReveal(); },
   pdreset:()=>{ S.pvConv=null; startReveal(); },
   pdresult:()=>{ const d=PDM(S.params.id); if(d) pdResult(d,getConv(d.id)); },
   pdo:t=>pdmAct(t.dataset.k),
@@ -2231,6 +2260,7 @@ const ACT={
   flagdetail:t=>flagDetail(t.dataset.id),
   admore:t=>adMenu(t.dataset.id),
   adcta:t=>adClick(t.dataset.id),
+  evday:t=>{ const d=draft(); d.date=t.dataset.v; d.dateSet=true; render(true); },
   readpost:()=>{ S.draft=null; draft().cat='책스타그램'; go('create'); },
   about:()=>{ if(S.me) go('about'); else { S.auth='about'; render(); scrollTo(0,0); } },
   pfall:()=>go('portfolio',{all:true, range:'sem'}),
@@ -2312,14 +2342,18 @@ document.addEventListener('change', async e=>{
   if(ch==='suopen'){ try{ await call('adminSettings',{open:t.checked}); S.settings.open=t.checked; toast(t.checked?'가입 신청을 받아요':'가입 신청을 닫았어요'); }catch(e){ t.checked=!t.checked; } }
   if(ch==='pfrom'){ S.params={...S.params, from:t.value}; render(true); }
   if(ch==='pto'){ S.params={...S.params, to:t.value}; render(true); }
+  if(ch==='evday'){ const v=t.value, today=isoDay(Date.now()); if(!v) return; const d=draft(); d.date=v>today?today:v; d.dateSet=true; if(v>today) toast('앞으로 올 날은 고를 수 없어요'); render(true); }
   if(ch==='pfcm'){ S.params={...S.params, cm:t.checked}; render(true); }
   if(t.hasAttribute('data-vfile')){ const f=t.files&&t.files[0]; if(!f) return; busy(true,'영상 준비 중...'); try{ draft().vid=await readVideo(f); }catch(err){ toast(err.message); } busy(false); render(true); }
   if(t.hasAttribute('data-file')){
     const d=draft(), files=[...t.files].slice(0,4-d.imgs.length);
     if(t.files.length>files.length) toast('사진은 4장까지 올릴 수 있어요');
     busy(true,'사진 준비 중...');
-    for(const f of files){ try{ d.imgs.push(await compress(f)); }catch(err){ toast(err.message); } }
-    busy(false); render(true);
+    let pd='';
+    for(const f of files){ try{ if(!pd) pd=await photoDay(f); d.imgs.push(await compress(f)); }catch(err){ toast(err.message); } }
+    busy(false);
+    if(pd && !d.dateSet && pd!==d.date){ d.date=pd; const [,m,dd]=pd.split('-').map(Number); toast(`📸 사진 찍은 날(${m}월 ${dd}일)로 맞췄어요`); }
+    render(true);
   }
 });
 document.addEventListener('submit', async e=>{
@@ -2419,7 +2453,7 @@ const Demo = (()=>{
       notices:T?[]:[...reports.filter(r=>Date.now()-new Date(r.createdAt)<7*864e5&&((r.by===me.id&&(r.kind==='flag'||r.kind==='privacy'))||(r.targetAuthor===me.id&&r.status==='hidden'))).map(r=>({id:r.id,kind:r.by===me.id?r.kind:'reported',text:r.preview,at:r.createdAt})), ...msgs.filter(m=>m.from==='admin'&&m.to===me.id&&Date.now()-new Date(m.createdAt)<7*864e5).map(m=>({id:m.id,kind:'admin',text:m.text,at:m.createdAt}))].sort((a,b)=>a.at<b.at?1:-1),
       left:T?users.filter(u=>u.status==='left').map(u=>({...pub(u,me),leftAt:u.leftAt})):[],
       pending:T?users.filter(u=>u.status==='pending').map(u=>({...pub(u,me),createdAt:u.createdAt,quiz:u.quiz})):[], settings:T?settings:{topic:settings.topic,badwords:settings.badwords,aiOn:settings.aiOn,pdm:settings.pdm,rhide:settings.rhide,pplace:settings.pplace,pschool:settings.pschool,pgrade:settings.pgrade,toff:settings.toff,push:settings.pushes[me.id]||{}}, reels:reelsT}; },
-    updatePost(t,id,d){ const me=need(t); const p=posts.find(x=>x.id===id); if(!p||(p.authorId!==me.id&&me.role!=='teacher')) throw new Error('고칠 수 없어요.'); p.text=String(d.text||''); p.cat=d.cat; p.tags=(d.tags||[]).slice(0,5); p.visibility=d.visibility==='teacher'?'teacher':'class'; p.editedAt=iso(Date.now()); return {ok:true}; },
+    updatePost(t,id,d){ const me=need(t); const p=posts.find(x=>x.id===id); if(!p||(p.authorId!==me.id&&me.role!=='teacher')) throw new Error('고칠 수 없어요.'); p.text=String(d.text||''); p.cat=d.cat; p.tags=(d.tags||[]).slice(0,5); p.visibility=d.visibility==='teacher'?'teacher':'class'; if(d.date) p.date=String(d.date).slice(0,10); p.editedAt=iso(Date.now()); return {ok:true}; },
     report(t,d){ const me=need(t); reports.unshift({id:nid('r'),kind:d.kind,reason:d.reason||'',preview:d.preview||'',targetId:d.targetId||'',targetAuthor:d.targetAuthor||'',by:me.id,correct:d.correct===true?'correct':d.correct===false?'wrong':'',clicked:!!d.clicked,status:['post','comment','user','reel'].includes(d.kind)?'open':'done',createdAt:iso(Date.now())}); return {ok:true}; },
     blockUser(t,id,on){ const me=need(t); me.blocked=me.blocked.filter(x=>x!==id); if(on) me.blocked.push(id); return {ok:true,blocked:me.blocked.slice()}; },
     polish(t,text){ need(t); const fx=spellFixes(text).slice(0,2); let better=text; fx.forEach(f=>better=better.split(f.from).join(f.to)); return {good:goodPoint(text)+' (체험판 AI)',fixes:fx,hurt:findHurt(text).length>0,hurtWhy:findHurt(text).length?'친구를 놀리는 말은 마음을 아프게 해요.':'',better}; },
@@ -2437,7 +2471,7 @@ const Demo = (()=>{
     getFeed(t){ const me=need(t); const ps=posts.filter(p=>!p.deleted&&canSee(me,p)).sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt)); const ids=new Set(ps.map(p=>p.id));
       return {posts:ps.map(p=>({...p, likes:likes.filter(l=>l.postId===p.id).map(l=>({userId:l.userId,createdAt:l.createdAt}))})),
         comments:comments.filter(c=>!c.deleted&&ids.has(c.postId)&&(me.role==='teacher'||!c.hidden||c.authorId===me.id)).sort((a,b)=>new Date(a.createdAt)-new Date(b.createdAt))}; },
-    createPost(t,d){ const me=need(t); if(!CATS.some(c=>c.k===d.cat)) throw new Error('어떤 스타그램인지 골라 주세요.'); const p={id:nid('p'),authorId:me.id,cat:d.cat,text:String(d.text||'').slice(0,2000),tags:(d.tags||[]).map(cleanTag).filter(Boolean).slice(0,5),images:(d.images||[]).map(i=>`data:${i.mime};base64,${i.data}`),video:d.video?`data:${d.video.mime};base64,${d.video.data}`:'',visibility:d.visibility==='teacher'?'teacher':'class',hidden:false,deleted:false,level:me.level,createdAt:iso(Date.now())}; posts.push(p); return {ok:true,id:p.id}; },
+    createPost(t,d){ const me=need(t); if(!CATS.some(c=>c.k===d.cat)) throw new Error('어떤 스타그램인지 골라 주세요.'); const p={id:nid('p'),authorId:me.id,cat:d.cat,text:String(d.text||'').slice(0,2000),tags:(d.tags||[]).map(cleanTag).filter(Boolean).slice(0,5),images:(d.images||[]).map(i=>`data:${i.mime};base64,${i.data}`),video:d.video?`data:${d.video.mime};base64,${d.video.data}`:'',visibility:d.visibility==='teacher'?'teacher':'class',hidden:false,deleted:false,level:me.level,date:String(d.date||'').slice(0,10),createdAt:iso(Date.now())}; posts.push(p); return {ok:true,id:p.id}; },
     toggleLike(t,pid){ const me=need(t); const i=likes.findIndex(l=>l.postId===pid&&l.userId===me.id); if(i>=0){ likes.splice(i,1); return {liked:false}; } likes.push({postId:pid,userId:me.id,createdAt:iso(Date.now())}); return {liked:true}; },
     addComment(t,pid,text){ const me=need(t); const p=posts.find(x=>x.id===pid); if(!p||!canSee(me,p)) throw new Error('볼 수 없는 게시물이에요.'); const c={id:nid('c'),postId:pid,authorId:me.id,text:String(text).slice(0,300),hidden:false,deleted:false,createdAt:iso(Date.now())}; comments.push(c); return c; },
     deletePost(t,pid){ const me=need(t); const p=posts.find(x=>x.id===pid); if(!p||(p.authorId!==me.id&&me.role!=='teacher')) throw new Error('지울 수 없어요.'); p.deleted=true; return {ok:true}; },
