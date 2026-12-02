@@ -85,12 +85,15 @@ svg.f{fill:currentColor}
 .media{position:relative;margin:0 10px;border-radius:20px;overflow:hidden;background:var(--soft);user-select:none}
 .track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
 .track::-webkit-scrollbar{display:none}
-.track img{flex:0 0 100%;width:100%;aspect-ratio:1;object-fit:cover;scroll-snap-align:start;display:block}
+.track img{flex:0 0 100%;width:100%;aspect-ratio:1;object-fit:cover;scroll-snap-align:start;scroll-snap-stop:always;display:block}
 .cnt{position:absolute;top:10px;right:10px;background:rgba(59,42,29,.6);color:#fff;font-size:12px;border-radius:20px;padding:2px 9px}
 .arr{position:absolute;top:50%;transform:translateY(-50%);width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.9);color:#3b2a1d;display:none;place-items:center;box-shadow:0 1px 4px rgba(0,0,0,.2)}
 .arr svg{width:16px;height:16px;stroke-width:3}
 .arr.p{left:10px}.arr.n{right:10px}
 @media(hover:hover){.media:hover .arr{display:grid}}
+.media .arr{display:grid;width:40px;height:40px;background:rgba(255,255,255,.92)}.media .arr svg{width:18px;height:18px}.media .arr.off{opacity:0;pointer-events:none}
+.pday{margin:2px 16px 4px;display:flex;align-items:center;gap:6px;font-size:14px;color:var(--ink)}.pday b{font-weight:800}
+.pdw{font-size:12.5px;font-weight:800;padding:2px 8px;border-radius:10px;background:var(--chip);color:var(--warmink)}.pdw.sat{background:#e0ecff;color:#1d4ed8}.pdw.sun{background:#ffe1e1;color:#c81e1e}
 .dots{display:flex;justify-content:center;gap:5px;padding-top:8px}
 .dots i{width:7px;height:7px;border-radius:50%;background:var(--line)}
 .dots i.on{background:var(--pri);width:16px;border-radius:4px}
@@ -1073,6 +1076,7 @@ const isoDay = d => { d=new Date(d); return `${d.getFullYear()}-${String(d.getMo
 const evDay = p => (p.date && /^\d{4}-\d{2}-\d{2}$/.test(p.date)) ? p.date : isoDay(p.createdAt);
 const evTime = p => new Date(evDay(p)+'T12:00:00');
 const dayAgo = n => isoDay(Date.now()-n*864e5);
+function dayFull(v){ const [y,m,d]=v.split('-').map(Number); const w='일월화수목금토'[new Date(y,m-1,d).getDay()]; return `<span class="pdi">📅</span><b>${y}년 ${m}월 ${d}일</b> <span class="pdw ${w==='토'?'sat':w==='일'?'sun':''}">${w}요일</span>`; }
 function evLabel(p){ const e=evDay(p); if(e===isoDay(p.createdAt)) return ''; const [y,m,d]=e.split('-').map(Number); const t=new Date(); return `📅 ${y!==t.getFullYear()?y+'년 ':''}${m}월 ${d}일에 있었던 일`; }
 /* 사진 속 찍은 날짜(EXIF) 읽기 */
 async function photoDay(file){
@@ -1160,15 +1164,24 @@ function topTags(list, n){ const c={}; list.forEach(p=>p.tags.forEach(t=>c[t]=(c
 
 /* ---------------- 화면 이동 ---------------- */
 /* 휴대폰 뒤로가기: 열린 창을 닫거나 앞 화면으로 가요 (읽는 시간이 남은 창은 기다려요) */
+/* 화면을 옮길 때마다 휴대폰 '뒤로' 기록을 하나씩 쌓아요 (누를 때 생긴 기록이라 크롬이 건너뛰지 않아요) */
+S.hd=0; S.exitAt=0;
+function hpush(){ try{ history.pushState({m:1},''); S.hd++; }catch(e){} }
 window.addEventListener('popstate', ()=>{
+  S.hd=Math.max(0,S.hd-1);
   const ov=[...document.querySelectorAll('.ov')].pop();
-  if(S.fsite){ S.fsite(); history.pushState({m:1},''); return; }
-  if(ov){ if(ov._done){ if(!ov._done()){ toast('조금만 더 읽어 봐요 ⏳'); } } else if(!ov._lock) ov.remove(); else toast('아래 버튼을 눌러 주세요'); history.pushState({m:1},''); return; }
-  if(S.me&&S.hist.length){ back(); history.pushState({m:1},''); }
+  if(S.fsite){ S.fsite(); hpush(); return; }
+  if(ov){ if(ov._done){ if(!ov._done()){ toast('조금만 더 읽어 봐요 ⏳'); } } else if(!ov._lock) ov.remove(); else toast('아래 버튼을 눌러 주세요'); hpush(); return; }
+  if(!S.me){ if(S.auth&&S.auth!=='login'){ S.auth='login'; render(); hpush(); } return; }
+  if(S.hist.length){ back(); return; }
+  if(S.screen!=='home'){ S.screen='home'; S.params={}; render(); scrollTo(0,0); refresh(); hpush(); return; }
+  if(Date.now()-S.exitAt>2500){ S.exitAt=Date.now(); toast('한 번 더 누르면 무스타그램을 나가요 👋'); hpush(); return; }
+  history.back();
 });
-try{ history.replaceState({m:0},''); history.pushState({m:1},''); }catch(e){}
+try{ history.replaceState({m:0},''); }catch(e){}
+document.addEventListener('pointerdown', function first(){ if(!S.hd) hpush(); document.removeEventListener('pointerdown',first,true); }, true);
 function go(screen, params={}, push=true){
-  if (push) S.hist.push({screen:S.screen, params:S.params, y:scrollY});
+  if (push){ S.hist.push({screen:S.screen, params:S.params, y:scrollY}); hpush(); }
   if (screen==='chat') S.conv=null;
   S.screen=screen; S.params=params; render(); scrollTo(0,0); enter();
 }
@@ -1177,7 +1190,8 @@ function back(){
   if (!h) { S.screen='home'; S.params={}; render(); return; }
   S.screen=h.screen; S.params=h.params; render(); scrollTo(0,h.y||0); enter();
 }
-function tab(s){ S.hist=[]; go(s, {}, false); if(s==='home') refresh(); }
+function tab(s){ if(s===S.screen&&!S.hist.length){ scrollTo({top:0,behavior:'smooth'}); if(s==='home') refresh(); return; }
+  S.hist = s==='home' ? [] : [{screen:'home', params:{}, y:0}]; if(s!=='home') hpush(); go(s, {}, false); if(s==='home') refresh(); }
 async function enter(){
   const s=S.screen;
   try{
@@ -1430,17 +1444,19 @@ function postCard(p){
   <div class="ph"><button data-act="profile" data-id="${esc(a.id)}" aria-label="${esc(a.name)} 프로필">${av(a,40)}</button><div class="who"><button class="nm" data-act="profile" data-id="${esc(a.id)}">${esc(a.name)}</button>${a.role==='teacher'?'<span class="tb">선생님</span>':''}${flags}<div>${catPill(p.cat)}</div></div><button class="ib sm" data-act="more" data-id="${esc(p.id)}" aria-label="더 보기">${I.dots}</button></div>
   ${media}
   <div class="acts"><button class="ib ${liked?'liked':''}" data-act="like" data-id="${esc(p.id)}" aria-label="좋아요">${liked?I.heartF:I.heart}</button>${p.likes.length?`<button class="n" data-act="likers" data-id="${esc(p.id)}">${p.likes.length}</button>`:''}<button class="ib" data-act="comments" data-id="${esc(p.id)}" aria-label="댓글">${I.cmt}</button>${cs.length?`<button class="n" data-act="comments" data-id="${esc(p.id)}">${cs.length}</button>`:''}<span style="flex:1"></span>${p.text?`<button class="ib" data-act="tts" data-id="${esc(p.id)}" aria-label="소리로 읽어 주기">${I.spk}</button>`:''}</div>
+  <p class="pday">${dayFull(evDay(p))}</p>
   ${n&&p.text?`<p class="cap ${p.text.length>60?'clip':''}" data-act="expand"><b class="nmk" data-act="profile" data-id="${esc(a.id)}">${esc(a.name)}</b><i class="sep">|</i>${esc(p.text)}</p>`:''}
   ${p.tags.length?`<p class="tags">${p.tags.map(t=>`<button data-act="tag" data-t="${esc(t)}">#${esc(t)}</button>`).join('')}</p>`:''}
   ${last||cs.length>1?'<div class="cprev">':''}${last?`<p class="pc"><b class="nmk c">${esc(U(last.authorId).name)}</b><i class="sep">|</i>${esc(last.text)}</p>`:''}
   ${cs.length>1?`<button class="allc" data-act="comments" data-id="${esc(p.id)}">댓글 ${cs.length}개 모두 보기</button>`:''}${last||cs.length>1?'</div>':''}
   ${!cs.length?`<button class="allc fc" data-act="comments" data-id="${esc(p.id)}">${mimg('m-shy','fcm')}첫 댓글을 남겨 보세요</button>`:''}
-  ${evLabel(p)?`<p class="evl">${evLabel(p)}</p>`:''}<time datetime="${esc(p.createdAt)}">${evLabel(p)?'올린 때 ':''}${ago(p.createdAt)}${p.editedAt?' · 고침':''}</time></article>`;
+  <time datetime="${esc(p.createdAt)}">${evLabel(p)?'올린 때 ':''}${ago(p.createdAt)}${p.editedAt?' · 고침':''}</time></article>`;
 }
 function bindTracks(){
   app.querySelectorAll('.track').forEach(tr=>{
     const box=tr.closest('.post')||tr.parentElement; const n=tr.children.length; if(n<2) return;
-    tr.addEventListener('scroll',()=>{ const i=Math.round(tr.scrollLeft/tr.clientWidth); const c=box.querySelector('.cnt'); if(c) c.textContent=(i+1)+'/'+n; box.querySelectorAll('.dots i').forEach((d,j)=>d.classList.toggle('on',j===i)); },{passive:true});
+    const arr=()=>{ const i=Math.round(tr.scrollLeft/tr.clientWidth); const pa=box.querySelector('.arr.p'), na=box.querySelector('.arr.n'); if(pa) pa.classList.toggle('off',i<=0); if(na) na.classList.toggle('off',i>=n-1); }; arr();
+    tr.addEventListener('scroll',()=>{ arr(); const i=Math.round(tr.scrollLeft/tr.clientWidth); const c=box.querySelector('.cnt'); if(c) c.textContent=(i+1)+'/'+n; box.querySelectorAll('.dots i').forEach((d,j)=>d.classList.toggle('on',j===i)); },{passive:true});
   });
 }
 function refreshCard(id){
@@ -2167,7 +2183,7 @@ function drawCardQRs(){ withQR(()=>document.querySelectorAll('.lcq').forEach(el=
 const ACT={
   tab:t=>tab(t.dataset.s),
   go:t=>go(t.dataset.s),
-  back:()=>back(),
+  back:()=>{ if(S.hd>0) history.back(); else back(); },
   refresh:()=>{ scrollTo({top:0,behavior:'smooth'}); refresh(); toast('새로고침했어요 🦌'); },
   demo:t=>doLogin(t.dataset.id,t.dataset.pin),
   install:()=>showInstall(),
