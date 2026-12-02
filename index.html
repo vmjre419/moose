@@ -333,6 +333,9 @@ textarea.inp{min-height:130px;resize:vertical;line-height:1.6}
 .pdtype{display:flex;gap:6px;margin-top:6px}.pdtype input{flex:1;min-height:48px;border:2px solid var(--pri);border-radius:16px;padding:0 14px;font-size:16px;background:var(--card)}.pdtype button{min-width:70px;border-radius:16px;background:var(--pri);color:#fff;font-weight:800}
 .readas{align-self:flex-end;font-size:12px;color:var(--sub);margin:-2px 4px 4px;max-width:85%;text-align:right}.readas.rude,.readas.comply{color:#b91c1c}.readas.refuse,.readas.doubt{color:#15803d}.readas.friendly{color:#a16207}
 .dlg>button.ready{animation:pop .3s}.dlg>button:disabled{color:var(--sub)}@keyframes pop{50%{transform:scale(1.04)}}
+.pinbig{display:block;font-size:34px;font-weight:800;letter-spacing:4px;margin:6px 0;color:var(--ink)}.pinchip{display:inline-block;margin-left:6px;font-size:12px;font-weight:800;background:#fef3c7;color:#92400e;border-radius:8px;padding:1px 7px}.pinbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.qrsteps{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:left;font-size:13px;padding:0 14px}.qrsteps ol{margin:4px 0;padding-left:18px}.dlg button.big{font-size:18px;min-height:60px}
+@media print{body.printqr>*:not(.ov){display:none!important}body.printqr .ov{position:static;background:none}body.printqr .dlg{box-shadow:none;max-width:none;max-height:none}body.printqr .noprint{display:none!important}body.printqr #qr img,body.printqr #qr canvas{width:320px!important;height:320px!important}}
 .pclue{margin-top:6px;padding-top:6px;border-top:1px dashed var(--line)}
 .qbox{display:block;margin:8px 0;padding:10px 12px;border-radius:12px;background:var(--bg);font-size:16px;text-align:left}.qbox mark{background:#fecaca;color:#991b1b;border-radius:4px;padding:0 2px}
 .row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -667,7 +670,7 @@ textarea.inp{min-height:130px;resize:vertical;line-height:1.6}
 {
 /* ================= 설정 (선생님이 바꿔도 되는 부분) ================= */
 const APP_NAME = '무스타그램';
-const API_URL = 'https://script.google.com/macros/s/AKfycbx6xBb9R8II4ZrYKLL9erBYIiyREzNlKhrwBcU7YmN02I5ZqUXj1eTPFLLIBtms3A4X/exec'; // ← 앱스 스크립트 웹 앱 주소(…/exec)를 여기에 붙여 넣어요. 비어 있으면 체험 모드예요.
+const API_URL = 'https://script.google.com/macros/s/AKfycbztLGlRj7xSXsJMaRKcCQzCA0ZczXCCNwl7IDpzlD9RmBCiuko_0n3IxnatEg5vk-Bv/exec'; // ← 앱스 스크립트 웹 앱 주소(…/exec)를 여기에 붙여 넣어요. 비어 있으면 체험 모드예요.
 const TAGLINE = '무엇이든 스스로 기록하고, 무스 뿔처럼 해마다 쑥쑥 자라요!';
 const BRAND = { // 무스타그램 소개 화면
   intro:'무스타그램은 내 일상을 스스로 기록하고, 경험을 돌아보며, 나만의 속도로 자라는 공간이에요.',
@@ -1073,7 +1076,7 @@ function confirmBox(title, msg, ok='확인', danger){
 }
 function ask(title, fields, ok='저장'){
   return new Promise(res=>{
-    const o=overlay(`<div class="dlg"><h3>${esc(title)}</h3><form class="flds">${fields.map(f=>`<label>${esc(f.label)}</label><input class="inp" name="${f.name}" value="${esc(f.value||'')}" ${f.num?'inputmode="numeric"':''} ${f.max?`maxlength="${f.max}"`:''} autocomplete="off">`).join('')}<button hidden></button></form><button class="blue" data-r="1">${esc(ok)}</button><button data-r="0">취소</button></div>`, true);
+    const o=overlay(`<div class="dlg"><h3>${esc(title)}</h3><form class="flds">${fields.map(f=>`<label>${esc(f.label)}</label><input class="inp" type="${f.type||'text'}" name="${f.name}" value="${esc(f.value||'')}" ${f.num?'inputmode="numeric"':''} ${f.max?`maxlength="${f.max}"`:''} autocomplete="off">`).join('')}<button hidden></button></form><button class="blue" data-r="1">${esc(ok)}</button><button data-r="0">취소</button></div>`, true);
     const f=o.querySelector('form'); const done=v=>{o.remove();res(v);};
     const collect=()=>{const v={}; fields.forEach(x=>v[x.name]=f.elements[x.name].value.trim()); return v;};
     f.onsubmit=e=>{e.preventDefault(); done(collect());};
@@ -1089,7 +1092,7 @@ function actionSheet(items, title){
   });
 }
 /* ---------------- 데이터 ---------------- */
-function setBoot(b){ S.me=b.me; S.userList=b.users; S.users={}; b.users.forEach(u=>S.users[u.id]=u); S.users[b.me.id]=b.me; S.users.admin=ADMIN; S.notices=b.notices||[]; S.lockUntil=b.lockUntil||0; S.lockWhy=b.lockWhy||''; S.locks=b.locks||{}; S.tags=b.tags||[]; S.lastBackup=b.lastBackup||null; S.pending=b.pending||[]; S.settings=Object.assign({open:true,code:'',topic:null,badwords:'',aiOn:false,pdm:7,rhide:'',toff:'',push:{}}, b.settings||{}); S.reelsT=b.reels||[]; S.me.blocked=b.me.blocked||[]; }
+function setBoot(b){ S.me=b.me; S.userList=b.users; S.users={}; b.users.forEach(u=>S.users[u.id]=u); S.users[b.me.id]=b.me; S.users.admin=ADMIN; S.notices=b.notices||[]; S.left=b.left||[]; S.lockUntil=b.lockUntil||0; S.lockWhy=b.lockWhy||''; S.locks=b.locks||{}; S.tags=b.tags||[]; S.lastBackup=b.lastBackup||null; S.pending=b.pending||[]; S.settings=Object.assign({open:true,code:'',topic:null,badwords:'',aiOn:false,pdm:7,rhide:'',toff:'',push:{}}, b.settings||{}); S.reelsT=b.reels||[]; S.me.blocked=b.me.blocked||[]; }
 /* 🚫 이용 제한 화면 (연습 DM에서 신고를 받으면 하루 동안) */
 function lockView(){ const u=new Date(S.lockUntil), left=Math.max(0,S.lockUntil-Date.now()), h=Math.floor(left/36e5), m=Math.ceil(left%36e5/6e4);
   return `<main class="lockv">${mimg('m-cry2','lkm')}<h1>🚫 계정 이용이 하루 동안 제한됐어요</h1><p class="why">${esc(S.lockWhy||'연습 DM에서 나쁜 말을 해서 신고를 받았어요')}</p>
@@ -1097,6 +1100,8 @@ function lockView(){ const u=new Date(S.lockUntil), left=Math.max(0,S.lockUntil-
   <div class="lkinfo"><b>💡 실제 SNS에서도 이래요</b><p>신고를 여러 번 받으면 계정이 정지되거나 아예 없어질 수 있어요. 한 번 보낸 나쁜 말은 지울 수 없어요.</p></div>
   <form data-form="lkmsg" class="lkform"><label>📝 선생님께 다짐 보내기</label><textarea class="inp" name="t" maxlength="300" placeholder="예) 다음부터는 화가 나도 고운 말로 쓸게요."></textarea><button class="btn blue w">보내기</button></form>
   <p class="mini">선생님이 확인하고 일찍 풀어 줄 수도 있어요.</p><button class="btn w" data-act="logout">로그아웃</button></main>`; }
+async function changePinFlow(){ const v=await ask('🔑 비밀번호 바꾸기',[{name:'old',label:'지금 비밀번호',type:'password',max:20},{name:'pin',label:'새 비밀번호 (4자 이상)',type:'password',max:20},{name:'pin2',label:'새 비밀번호 한 번 더',type:'password',max:20}]); if(!v) return;
+  if(!v.old||!v.pin) return toast('빈칸을 채워 주세요'); if(v.pin!==v.pin2) return toast('새 비밀번호가 서로 달라요'); try{ await call('changeMyPin',v.old,v.pin); toast('바꿨어요. 다음부터 새 비밀번호를 써요 🔑'); }catch(e){} }
 async function loadBoot(){ setBoot(await call('bootstrap')); }
 const ADMIN={id:'admin', name:'관리자', role:'admin', avatar:'🛡️|#ffd9d9', bio:''};
 /* 학생이 앱을 열 때마다: 최근 7일 안에 걸린 말·개인정보·신고·관리자 경고가 있으면 안내 팝업 */
@@ -1202,7 +1207,7 @@ function loginView(){
   <div class="board">${mimg('m-peekledge','bpk')}<h1 class="logo3d">${APP_NAME}<i>✦</i></h1><p class="tagline">${esc(TAGLINE)}</p></div>
   <form data-form="login" class="lform">
    <label class="fld"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/></svg><input name="id" value="${esc(S.prefillId||'')}" placeholder="아이디" autocapitalize="off" autocomplete="username" autocorrect="off" spellcheck="false" required></label>
-   <label class="fld"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="3"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><input name="pin" type="password" inputmode="numeric" placeholder="비밀번호" autocomplete="current-password" required></label>
+   <label class="fld"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="3"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><input name="pin" type="password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="비밀번호" autocomplete="current-password" required></label>
    <button class="btn blue w go">들어가기 <span>›</span></button>
    <p class="err" id="lerr"></p>
   </form>
@@ -1291,11 +1296,30 @@ async function showInstall(){
   overlay(`<div class="dlg"><h3>📲 무스타그램 설치하기</h3><p>${ios?'아이폰·아이패드':'안드로이드 폰'} 방법이에요</p><ol class="inst">${steps.map((s,i)=>`<li><span>${i+1}</span><div>${s}</div></li>`).join('')}</ol><p>설치하면 홈 화면에 무스 아이콘이 생겨요 ${moose()}</p><button class="blue" onclick="this.closest('.ov').remove()">알겠어요</button></div>`,true);
 }
 function qrBox(){
-  const url=location.href.split('#')[0];
-  const o=overlay(`<div class="dlg"><h3>📲 설치 QR코드</h3><p>학생이 폰 카메라로 찍으면 무스타그램이 열려요</p><div id="qr" style="display:grid;place-items:center;padding:6px 0 10px"></div><p style="word-break:break-all;font-size:12px">${esc(url)}</p><button class="blue" onclick="this.closest('.ov').remove()">닫기</button></div>`,true);
+  const url=appUrl()+'#install';
+  const o=overlay(`<div class="dlg qrp"><h3>📲 바로 설치하는 QR코드</h3><p>폰 카메라로 찍으면 무스타그램이 열리고, 설치 안내가 바로 떠요</p><div id="qr" style="display:grid;place-items:center;padding:6px 0 10px"></div>
+    <div class="qrsteps"><div><b>🍎 아이폰</b><ol><li>카메라로 QR 찍기</li><li><b>사파리</b>로 열기</li><li>공유 ⬆️ → <b>홈 화면에 추가</b></li></ol></div><div><b>🤖 안드로이드</b><ol><li>카메라로 QR 찍기</li><li><b>크롬</b>으로 열기</li><li><b>📲 지금 설치하기</b> 누르기</li></ol></div></div>
+    <p style="word-break:break-all;font-size:12px">${esc(appUrl())}</p><button class="blue noprint" data-p="1">🖨️ 안내문으로 인쇄하기</button><button class="noprint" onclick="this.closest('.ov').remove()">닫기</button></div>`,true);
+  o.querySelector('[data-p]').onclick=()=>{ document.body.classList.add('printqr'); setTimeout(()=>{ print(); document.body.classList.remove('printqr'); },300); };
   const draw=()=>{ const el=o.querySelector('#qr'); if(!el) return; try{ new QRCode(el,{text:url,width:220,height:220,correctLevel:QRCode.CorrectLevel.M}); }catch(e){ el.textContent='QR코드를 만들 수 없어요'; } };
   if(window.QRCode) return draw();
-  const s=document.createElement('script'); s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js'; s.onload=draw; s.onerror=()=>{ const el=o.querySelector('#qr'); if(el) el.textContent='인터넷 연결을 확인해 주세요'; }; document.head.appendChild(s);
+  const sc=document.createElement('script'); sc.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js'; sc.onload=draw; sc.onerror=()=>{ const el=o.querySelector('#qr'); if(el) el.textContent='인터넷 연결을 확인해 주세요'; }; document.head.appendChild(sc);
+}
+/* QR로 들어오면(#install) 설치 안내를 바로 띄워요. 카카오톡·네이버 같은 앱 안 브라우저면 크롬/사파리로 열게 도와줘요 */
+const inApp=()=>/KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line\/|DaumApps|everytimeApp|BAND/i.test(navigator.userAgent);
+function installLanding(){
+  if(isStandalone()) return; const ios=isIOS(), url=appUrl();
+  const kakaoAnd=/KAKAOTALK/i.test(navigator.userAgent)&&!ios;
+  const body = inApp()
+    ? `<p>지금은 <b>${/KAKAOTALK/i.test(navigator.userAgent)?'카카오톡':'다른 앱'}</b> 안에서 열렸어요. 설치하려면 <b>${ios?'사파리':'크롬'}</b>로 열어야 해요.</p>${kakaoAnd?`<button class="blue" data-k="ext">🌐 크롬으로 열기</button>`:`<ol class="inst"><li><span>1</span><div>오른쪽 아래(또는 위) <b>⋯ 메뉴</b>를 눌러요</div></li><li><span>2</span><div><b>${ios?'Safari로 열기':'다른 브라우저로 열기'}</b>를 눌러요</div></li></ol>`}`
+    : ios ? `<ol class="inst"><li><span>1</span><div>아래쪽 <b>공유 버튼 ⬆️</b>을 눌러요</div></li><li><span>2</span><div>내려서 <b>홈 화면에 추가 ➕</b>를 눌러요</div></li><li><span>3</span><div>오른쪽 위 <b>추가</b>를 누르면 끝!</div></li></ol>`
+    : `<button class="blue big" data-k="go">📲 지금 설치하기</button><p class="mini" id="instwait">${deferredPrompt?'':'버튼이 안 되면 오른쪽 위 ⋮ → <b>앱 설치</b> 또는 <b>홈 화면에 추가</b>를 눌러요'}</p>`;
+  const o=overlay(`<div class="dlg">${mimg('m-hello','dimg')}<h3>🦌 무스타그램 설치하기</h3>${body}<p class="mini">설치하면 홈 화면에 무스 아이콘이 생겨요. 다음부터는 아이콘만 누르면 돼요.</p><button data-k="x">나중에 할게요</button></div>`,true);
+  o.querySelectorAll('[data-k]').forEach(b=>b.onclick=async()=>{ const k=b.dataset.k;
+    if(k==='x') return o.remove();
+    if(k==='ext'){ location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(url+'#install'); return; }
+    if(k==='go'){ if(deferredPrompt){ deferredPrompt.prompt(); const r=await deferredPrompt.userChoice; deferredPrompt=null; if(r.outcome==='accepted'){ o.remove(); toast('설치했어요! 홈 화면에서 무스를 찾아보세요 🦌'); } } else { const w=o.querySelector('#instwait'); if(w) w.innerHTML='오른쪽 위 <b>⋮ 메뉴</b> → <b>앱 설치</b>(또는 <b>홈 화면에 추가</b>)를 눌러요'; } } });
+  history.replaceState(null,'',url);
 }
 
 /* 회원가입 (연습용 · 휴대폰 인증 없음) */
@@ -1631,8 +1655,8 @@ function adminView(){
    <div class="mini" style="font-weight:700;margin-top:4px">⚠ 위험 주제 연습 (광고·DM)</div><div class="chips">${Object.entries(TOPICS).map(([k,x])=>`<label class="chip chk2"><input type="checkbox" data-change="topicon" data-t="${k}" ${topicOff(k)?'':'checked'}> ${x.n}</label>`).join('')}</div><span class="mini">끄면 그 주제의 광고·DM이 모두에게 안 나와요. 학생 이름을 눌러 한 명에게만 보낼 수도 있어요.</span>
    <div class="mini" style="font-weight:700;margin-top:4px">👀 연습 DM 미리 보기 (기록 안 남아요)</div><div class="chips">${PDMS.map(d=>`<button class="chip" data-act="pchat" data-id="${d.id}" data-pv="1">${d.e} ${esc(d.name)}</button>`).join('')}</div></div></section>
   <section class="card fold ${S.aopen&&S.aopen.has('content6')?'':'closed'}" data-g="content"><h3 data-act="afold" data-k="content6">📌 오늘의 주제</h3><form class="in" data-form="topic"><input class="inp" name="text" value="${esc(tp.text||'')}" placeholder="예) 이번 주에 가장 맛있었던 음식은?" maxlength="80"><div style="display:flex;gap:8px"><select class="inp" name="cat" style="flex:1"><option value="">스타그램 (선택)</option>${CATS.map(c=>`<option value="${esc(c.k)}" ${tp.cat===c.k?'selected':''}>${c.e} ${esc(c.k)}</option>`).join('')}</select><input class="inp" name="tag" value="${esc(tp.tag||'')}" placeholder="#태그 (선택)" maxlength="15" style="flex:1"></div><div style="display:flex;gap:8px"><button class="btn blue" style="flex:2">홈에 올리기</button>${tp.text?`<button type="button" class="btn" style="flex:1" data-act="topicoff">내리기</button>`:''}</div></form></section>
-  <section class="card fold ${S.aopen&&S.aopen.has('students7')?'':'closed'}" data-g="students"><h3 data-act="afold" data-k="students7">👥 학생 <small>${studs.length}명 · 이번 주 글</small></h3>
-   ${studs.map(u=>{const c=cnt(u.id); return `<div class="stu"><button data-act="profile" data-id="${esc(u.id)}">${av(u,42)}</button><div class="tx"><b>${esc(u.name)}</b> <span class="mini">@${esc(u.loginId||'')}</span><div class="${c?'mini':'warnn'}" style="font-size:13px">${c?`이번 주 ${c}개`:'⚠ 이번 주 0개'}</div></div><select data-change="level" data-id="${esc(u.id)}" aria-label="글쓰기 단계">${Object.entries(LEVELS).map(([k,v])=>`<option value="${k}" ${u.level===k?'selected':''}>${v}</option>`).join('')}</select><button class="btn" data-act="pf" data-id="${esc(u.id)}">📒 포트폴리오</button><button class="ib sm" data-act="stumenu" data-id="${esc(u.id)}" aria-label="학생 메뉴">${I.dots}</button></div>`;}).join('')||'<div class="in mini">아직 학생이 없어요. 아래에서 추가해 주세요.</div>'}</section>
+  <section class="card fold ${S.aopen&&S.aopen.has('students7')?'':'closed'}" data-g="students"><h3 data-act="afold" data-k="students7">👥 학생 <small>${studs.length}명 · 이번 주 글</small></h3><div class="in pinbar"><button class="btn" data-act="pinsall">${S.pinsOn?'🙈 비밀번호 숨기기':'🔑 비밀번호 모두 보기'}</button><span class="mini">학생 비밀번호는 선생님만 볼 수 있어요.</span></div>
+   ${studs.map(u=>{const c=cnt(u.id); return `<div class="stu"><button data-act="profile" data-id="${esc(u.id)}">${av(u,42)}</button><div class="tx"><b>${esc(u.name)}</b> <span class="mini">@${esc(u.loginId||'')}</span>${S.pinsOn?`<span class="pinchip">🔑 ${esc((S.pins||{})[u.id]||'?')}</span>`:''}<div class="${c?'mini':'warnn'}" style="font-size:13px">${c?`이번 주 ${c}개`:'⚠ 이번 주 0개'}</div></div><select data-change="level" data-id="${esc(u.id)}" aria-label="글쓰기 단계">${Object.entries(LEVELS).map(([k,v])=>`<option value="${k}" ${u.level===k?'selected':''}>${v}</option>`).join('')}</select><button class="btn" data-act="pf" data-id="${esc(u.id)}">📒 포트폴리오</button><button class="ib sm" data-act="stumenu" data-id="${esc(u.id)}" aria-label="학생 메뉴">${I.dots}</button></div>`;}).join('')||'<div class="in mini">아직 학생이 없어요. 아래에서 추가해 주세요.</div>'}</section>
   <section class="card fold ${S.aopen&&S.aopen.has('students8')?'':'closed'}" data-g="students"><h3 data-act="afold" data-k="students8">🖨️ 한꺼번에 인쇄</h3><div class="in" style="grid-template-columns:1fr 1fr"><button class="btn blue" data-act="pfall">📒 모든 학생 포트폴리오</button><button class="btn" data-act="go" data-s="cards">🪪 로그인 카드</button></div></section>
   <section class="card fold ${S.aopen&&S.aopen.has('students9')?'':'closed'}" data-g="students"><h3 data-act="afold" data-k="students9">➕ 학생·선생님 추가</h3><form class="in" data-form="adduser"><div class="seg"><label><input type="radio" name="role" value="student" checked hidden><span>🧑‍🎓 학생</span></label><label><input type="radio" name="role" value="teacher" hidden><span>🧑‍🏫 선생님 (함께 관리)</span></label></div><div class="row3"><input class="inp" name="name" placeholder="이름" required maxlength="20"><input class="inp" name="loginId" placeholder="아이디 (영어·숫자)" required autocapitalize="off" maxlength="20"><input class="inp" name="pin" placeholder="처음 비밀번호 (4자 이상)" required maxlength="20"></div><button class="btn blue w">추가하기</button><span class="mini">메일 주소는 필요 없어요. 아이디는 영어 소문자·숫자로 만들어요. 선생님으로 추가하면 관리 화면을 똑같이 함께 볼 수 있어요.</span></form></section>
   <section class="card fold ${S.aopen&&S.aopen.has('settings10')?'':'closed'}" data-g="settings"><h3 data-act="afold" data-k="settings10">🚪 회원가입 설정</h3><div class="in"><label class="chk"><input type="checkbox" data-change="suopen" ${st.open?'checked':''}> 학생이 직접 가입 신청할 수 있어요</label><form data-form="classcode" style="display:flex;gap:8px"><input class="inp" name="c" value="${esc(st.code||'')}" placeholder="우리 반 코드 (예: moose1)" maxlength="20" autocapitalize="off"><button class="btn blue" style="flex:none">저장</button></form><span class="mini">학생에게 이 코드를 알려 주세요. 가입한 학생은 선생님이 승인해야 들어올 수 있어요. 휴대폰 인증은 없어요.</span></div></section>
@@ -1642,6 +1666,7 @@ function adminView(){
   <section class="card fold ${S.aopen&&S.aopen.has('content13')?'':'closed'}" data-g="content"><h3 data-act="afold" data-k="content13">🏷️ 추천 태그 <small>학생이 글 쓸 때 눌러서 붙여요</small></h3><div class="in"><div class="chips">${S.tags.map(t=>`<span class="chip tagx">#${esc(t.name)}<button data-act="rmtag" data-id="${esc(t.id)}" data-t="${esc(t.name)}" aria-label="태그 삭제">${I.x}</button></span>`).join('')}</div><form data-form="addtag" style="display:flex;gap:8px"><input class="inp" name="t" placeholder="새 추천 태그 (예: 화성행궁)" maxlength="15" required><button class="btn blue">추가</button></form></div></section>
   <section class="card fold ${S.aopen&&S.aopen.has('content14')?'':'closed'}" data-g="content"><h3 data-act="afold" data-k="content14">🙈 숨긴 글·댓글 <small>${hidP.length+hidC.length}개</small></h3>${[...hidP.map(p=>({k:'post',id:p.id,u:p.authorId,t:p.text||'(사진)'})),...hidC.map(c=>({k:'comment',id:c.id,u:c.authorId,t:c.text}))].map(x=>`<div class="stu">${av(U(x.u),34)}<div class="tx"><b>${esc(U(x.u).name)}</b> <span class="mini">${x.k==='post'?'게시물':'댓글'}</span><div class="one mini">${esc(x.t)}</div></div><button class="btn" data-act="unhide" data-k="${x.k}" data-id="${esc(x.id)}">보이기</button></div>`).join('')||'<div class="in mini">숨긴 글이 없어요.</div>'}</section>
   <section class="card fold ${S.aopen&&S.aopen.has('content15')?'':'closed'}" data-g="content"><h3 data-act="afold" data-k="content15">🗑️ 휴지통 <small>지운 글도 보관돼요</small></h3>${S.trash?(S.trash.length?S.trash.map(x=>`<div class="stu">${av(U(x.authorId),34)}<div class="tx"><b>${esc(U(x.authorId).name)}</b> <span class="mini">${x.kind==='post'?'게시물':'댓글'} · ${ago(x.createdAt)}</span><div class="one mini">${esc(x.text||'(사진)')}</div></div><button class="btn" data-act="restore" data-k="${x.kind}" data-id="${esc(x.id)}">복원</button></div>`).join(''):'<div class="in mini">휴지통이 비어 있어요.</div>'):`<div class="in"><button class="btn w" data-act="loadtrash">휴지통 열기</button></div>`}</section>
+  ${(S.left||[]).length?`<section class="card" data-g="students"><h3>🚪 탈퇴한 학생 <small>30일이 지나면 완전히 지워져요</small></h3>${S.left.map(u=>{ const d=Math.max(0,30-Math.floor((Date.now()-new Date(u.leftAt))/864e5)); return `<div class="stu">${av(u,34)}<div class="tx"><b>${esc(u.name)}</b> <span class="mini">@${esc(u.loginId||'')}</span><div class="mini warnn">${d}일 뒤 완전히 지워져요</div></div><button class="btn blue" data-act="unarch" data-id="${esc(u.id)}">되살리기</button></div>`; }).join('')}</section>`:''}
   <section class="card fold ${S.aopen&&S.aopen.has('students16')?'':'closed'}" data-g="students"><h3 data-act="afold" data-k="students16">📦 보관된 학생 <small>졸업·전학</small></h3>${arch.map(u=>`<div class="stu">${av(u,34)}<div class="tx"><b>${esc(u.name)}</b> <span class="mini">@${esc(u.loginId||'')}</span></div><button class="btn" data-act="pf" data-id="${esc(u.id)}">📒</button><button class="btn" data-act="unarch" data-id="${esc(u.id)}">되살리기</button></div>`).join('')||'<div class="in mini">보관된 학생이 없어요. 학생 줄의 ⋯ 메뉴에서 보관할 수 있어요.</div>'}</section>
   <section class="card fold ${S.aopen&&S.aopen.has('settings17')?'':'closed'}" data-g="settings"><h3 data-act="afold" data-k="settings17">💾 백업</h3><div class="in"><div class="${old?'warnn':'mini'}">${lb?`마지막 백업: ${ymd(lb)} ${old?'· 백업할 때예요!':''}`:'아직 백업한 적이 없어요'}</div><button class="btn blue w" data-act="backup">지금 백업하기</button></div></section>
   <section class="card fold ${S.aopen&&S.aopen.has('students18')?'':'closed'}" data-g="students"><h3 data-act="afold" data-k="students18">📲 학생 폰에 설치하기</h3><div class="in"><span class="mini">QR코드를 띄우거나 인쇄해서 학생들이 찍게 하세요.</span><div style="display:flex;gap:8px"><button class="btn blue" style="flex:1" data-act="qr">QR코드 보기</button><button class="btn" style="flex:1" data-act="install">설치 방법</button></div></div></section>
@@ -2136,7 +2161,10 @@ const ACT={
   reject:async t=>{ if(!await confirmBox('가입 신청을 거절할까요?','거절한 학생은 로그인할 수 없어요.','거절',true)) return; await call('adminApprove',t.dataset.id,false); await reloadUsers(); toast('거절했어요'); },
   pt:t=>{ S.params.d.theme=t.dataset.v; render(true); },
   logout:()=>logout(),
-  menu:async()=>{ const k=await actionSheet([{k:'edit',label:'✏️ 프로필 꾸미기'},{k:'about',label:'🦌 무스타그램 소개'},...(isStandalone()?[]:[{k:'inst',label:'📲 폰에 앱으로 설치하기'}]),{k:'out',label:'로그아웃',cls:'red'}]); if(k==='edit') go('edit'); if(k==='about') go('about'); if(k==='inst') showInstall(); if(k==='out') logout(); },
+  menu:async()=>{ const k=await actionSheet([{k:'edit',label:'✏️ 프로필 꾸미기'},{k:'pin',label:'🔑 비밀번호 바꾸기'},{k:'about',label:'🦌 무스타그램 소개'},...(isStandalone()?[]:[{k:'inst',label:'📲 폰에 앱으로 설치하기'}]),{k:'out',label:'로그아웃'},...(isT()?[]:[{k:'leave',label:'🚪 탈퇴하기',cls:'red'}])]);
+    if(k==='edit') go('edit'); if(k==='about') go('about'); if(k==='inst') showInstall(); if(k==='out') logout();
+    if(k==='pin') changePinFlow();
+    if(k==='leave'){ if(!await confirmBox('정말 탈퇴할까요?','탈퇴하면 로그인할 수 없고, 내 글은 친구들에게 안 보여요. 30일 안에 선생님께 말하면 되살릴 수 있어요. 30일이 지나면 모두 지워져요.','탈퇴하기',true)) return; const v=await ask('비밀번호를 한 번 더 써 주세요',[{name:'pin',label:'내 비밀번호',type:'password',max:20}]); if(!v||!v.pin) return; try{ await call('leaveMe',v.pin); await alertBox('🚪 탈퇴했어요','그동안 고마웠어요. 마음이 바뀌면 30일 안에 선생님께 말해요.','m-sad'); store.set('bbang_t',null); S.token=null; S.me=null; S.noticeShown=false; S.hist=[]; render(); }catch(e){} } },
   profile:t=>{ closeOv(); go('profile',{id:t.dataset.id}); },
   openpost:t=>{ closeOv(); go('post',{id:t.dataset.id}); },
   tag:t=>{ S.q=''; go('search',{tag:t.dataset.t}); },
@@ -2237,7 +2265,11 @@ const ACT={
   pb:t=>{ S.params.d.b=t.dataset.v; render(true); },
   saveprof:async()=>{ const d=S.params.d; busy(true,'저장 중...'); try{ await call('updateProfile',{avatar:d.e+'|'+d.b, bio:d.bio, theme:d.theme}); await loadBoot(); busy(false); back(); toast('예쁘게 꾸몄어요 ✨'); }catch(e){ busy(false); } },
   setlevel:async t=>{ await call('adminUpdateUser',t.dataset.id,{level:t.dataset.l}); await reloadUsers(); toast('글쓰기 단계를 바꿨어요'); },
-  stumenu:async t=>{ const u=U(t.dataset.id); const k=await actionSheet([{k:'prof',label:'프로필 보기'},{k:'name',label:'이름 바꾸기'},{k:'pin',label:'비밀번호 다시 정하기'},{k:'warn',label:'🚨 관리자 경고 보내기',cls:'red'},{k:'arch',label:'📦 보관하기 (졸업·전학)',cls:'red'}]);
+  pinsall:async()=>{ if(S.pinsOn){ S.pinsOn=false; return render(true); } try{ S.pins=await call('adminPins'); S.pinsOn=true; render(true); }catch(e){} },
+  stumenu:async t=>{ const u=U(t.dataset.id); const k=await actionSheet([{k:'prof',label:'프로필 보기'},{k:'name',label:'이름 바꾸기'},{k:'showpin',label:'🔑 비밀번호 보기'},{k:'pin',label:'비밀번호 다시 정하기'},{k:'role',label:u.role==='teacher'?'🧑‍🎓 학생으로 바꾸기':'🧑‍🏫 선생님으로 바꾸기 (함께 관리)'},{k:'warn',label:'🚨 관리자 경고 보내기',cls:'red'},{k:'arch',label:'📦 보관하기 (졸업·전학)',cls:'red'},{k:'del',label:'🗑️ 지우기 (잘못 가입했을 때)',cls:'red'}]);
+    if(k==='showpin'){ try{ S.pins=await call('adminPins'); }catch(e){ return; } const v=S.pins[u.id]; return alertBox(`🔑 ${u.name}의 비밀번호`, v?`<span class="pinbig">${esc(v)}</span>아이디: <b>${esc(u.loginId||'')}</b>`:'아직 볼 수 없어요. 학생이 한 번 더 로그인하거나, 선생님이 비밀번호를 다시 정하면 보여요.', 'm-point'); }
+    if(k==='role'){ const toT=u.role!=='teacher'; if(!await confirmBox(toT?`${u.name}을(를) 선생님으로 바꿀까요?`:`${u.name}을(를) 학생으로 바꿀까요?`, toT?'선생님은 모든 글·DM·신고·관리 화면을 볼 수 있어요. 믿을 수 있는 분만 바꿔 주세요.':'관리 화면을 더 이상 볼 수 없게 돼요.', '바꾸기', toT)) return; await call('adminUpdateUser',u.id,{role:toT?'teacher':'student'}); await reloadUsers(); toast(toT?'선생님으로 바꿨어요 🧑‍🏫':'학생으로 바꿨어요'); return; }
+    if(k==='del'){ if(!await confirmBox(`${u.name} 계정을 지울까요?`,'잘못 가입했을 때 써요. 이 계정과 쓴 글·댓글이 모두 지워져요. 졸업·전학이면 ‘보관하기’를 써 주세요.','지우기',true)) return; busy(true,'지우는 중...'); try{ await call('adminDeleteUser',u.id); await loadFeed(); await reloadUsers(); busy(false); toast('지웠어요'); }catch(e){ busy(false); } return; }
     if(k==='arch'){ if(!await confirmBox(`${u.name}을(를) 보관할까요?`,'로그인만 막히고 글과 포트폴리오는 그대로 남아요. 언제든 되살릴 수 있어요.','보관하기',true)) return; await call('adminArchive',u.id,true); await reloadUsers(); toast('보관했어요'); }
     if(k==='prof') go('profile',{id:u.id});
     if(k==='warn') warnFlow(u.id);
@@ -2380,11 +2412,12 @@ const Demo = (()=>{
     checkId(t,id){ return {ok:!users.some(u=>u.loginId===String(id).toLowerCase())}; },
     signup(t,d){ if(!settings.open) throw new Error('지금은 가입 신청을 받지 않아요.'); if(String(d.code).toLowerCase()!==settings.code.toLowerCase()) throw new Error('우리 반 코드가 맞지 않아요. 선생님께 물어보세요.'); if(!/^[a-z0-9]{4,15}$/.test(d.loginId)) throw new Error('아이디를 규칙에 맞게 써 주세요.'); if(users.some(u=>u.loginId===d.loginId)) throw new Error('이미 있는 아이디예요.'); if(!(d.pw.length>=6&&/[a-zA-Z]/.test(d.pw)&&/\d/.test(d.pw))) throw new Error('비밀번호 규칙을 지켜 주세요.');
       if(!(d.quiz>=60)) throw new Error('SNS 예절 퀴즈를 먼저 통과해 주세요.'); users.push({id:nid('u'),name:d.name,loginId:d.loginId,pin:d.pw,role:'student',level:'seed',bio:'',avatar:d.avatar||'',status:'pending',theme:'bakery',blocked:[],quiz:d.quiz,createdAt:iso(Date.now())}); return {ok:true}; },
-    login(t,id,pin){ const u=users.find(x=>x.loginId===String(id).toLowerCase()); if(!u||u.pin!==String(pin)) throw new Error('아이디 또는 비밀번호가 맞지 않아요.'); if(u.status==='pending') throw new Error('아직 선생님이 승인하지 않았어요 ⏳'); if(u.status==='rejected') throw new Error('가입이 승인되지 않았어요. 선생님께 물어보세요.'); if(u.status==='archived') throw new Error('보관된 계정이에요. 선생님께 물어보세요.'); const tk='demo'+Math.random().toString(36).slice(2); sess[tk]=u.id; return {token:tk}; },
+    login(t,id,pin){ const u=users.find(x=>x.loginId===String(id).toLowerCase()); if(!u||u.pin!==String(pin)) throw new Error('아이디 또는 비밀번호가 맞지 않아요.'); if(u.status==='pending') throw new Error('아직 선생님이 승인하지 않았어요 ⏳'); if(u.status==='rejected') throw new Error('가입이 승인되지 않았어요. 선생님께 물어보세요.'); if(u.status==='archived') throw new Error('보관된 계정이에요. 선생님께 물어보세요.'); if(u.status==='left') throw new Error('탈퇴한 계정이에요. 30일 안이면 선생님이 되살려 줄 수 있어요.'); const tk='demo'+Math.random().toString(36).slice(2); sess[tk]=u.id; return {token:tk}; },
     logout(t){ delete sess[t]; return {ok:true}; },
     bootstrap(t){ const me=need(t), T=me.role==='teacher'; return {me:pub(me,me), users:act().map(u=>pub(u,me)), tags, lastBackup:T?lastBackup:null,
       lockUntil:!T&&locks[me.id]&&locks[me.id].until>Date.now()?locks[me.id].until:0, lockWhy:!T&&locks[me.id]?locks[me.id].why:'', locks:T?Object.fromEntries(Object.entries(locks).map(([k,v])=>[k,v.until])):{},
       notices:T?[]:[...reports.filter(r=>Date.now()-new Date(r.createdAt)<7*864e5&&((r.by===me.id&&(r.kind==='flag'||r.kind==='privacy'))||(r.targetAuthor===me.id&&r.status==='hidden'))).map(r=>({id:r.id,kind:r.by===me.id?r.kind:'reported',text:r.preview,at:r.createdAt})), ...msgs.filter(m=>m.from==='admin'&&m.to===me.id&&Date.now()-new Date(m.createdAt)<7*864e5).map(m=>({id:m.id,kind:'admin',text:m.text,at:m.createdAt}))].sort((a,b)=>a.at<b.at?1:-1),
+      left:T?users.filter(u=>u.status==='left').map(u=>({...pub(u,me),leftAt:u.leftAt})):[],
       pending:T?users.filter(u=>u.status==='pending').map(u=>({...pub(u,me),createdAt:u.createdAt,quiz:u.quiz})):[], settings:T?settings:{topic:settings.topic,badwords:settings.badwords,aiOn:settings.aiOn,pdm:settings.pdm,rhide:settings.rhide,pplace:settings.pplace,pschool:settings.pschool,pgrade:settings.pgrade,toff:settings.toff,push:settings.pushes[me.id]||{}}, reels:reelsT}; },
     updatePost(t,id,d){ const me=need(t); const p=posts.find(x=>x.id===id); if(!p||(p.authorId!==me.id&&me.role!=='teacher')) throw new Error('고칠 수 없어요.'); p.text=String(d.text||''); p.cat=d.cat; p.tags=(d.tags||[]).slice(0,5); p.visibility=d.visibility==='teacher'?'teacher':'class'; p.editedAt=iso(Date.now()); return {ok:true}; },
     report(t,d){ const me=need(t); reports.unshift({id:nid('r'),kind:d.kind,reason:d.reason||'',preview:d.preview||'',targetId:d.targetId||'',targetAuthor:d.targetAuthor||'',by:me.id,correct:d.correct===true?'correct':d.correct===false?'wrong':'',clicked:!!d.clicked,status:['post','comment','user','reel'].includes(d.kind)?'open':'done',createdAt:iso(Date.now())}); return {ok:true}; },
@@ -2416,7 +2449,11 @@ const Demo = (()=>{
       if(to!==me.id) setTimeout(()=>msgs.push({id:nid('m'),from:to,to:me.id,text:['좋아! 🙂','알겠어요','고마워!','ㅎㅎ 그래'][hashN(m.id)%4],createdAt:iso(Date.now())}),2500); return m; },
     adminAllMessages(t){ T(need(t)); return msgs.slice(); },
     adminCreateUser(t,d){ T(need(t)); if(!/^[a-z0-9_.]{2,20}$/.test(d.loginId)) throw new Error('아이디는 영어 소문자·숫자 2~20자로 써 주세요.'); if(String(d.pin).length<4) throw new Error('비밀번호는 4자 이상 써 주세요.'); if(users.some(u=>u.loginId===d.loginId)) throw new Error('이미 있는 아이디예요.'); users.push({id:nid('u'),name:d.name,loginId:d.loginId,pin:d.pin,role:d.role==='teacher'?'teacher':'student',level:d.role==='teacher'?'leaf':'seed',blocked:[],createdAt:iso(Date.now()),bio:'',avatar:'',status:'active',theme:'bakery'}); return {ok:true}; },
-    adminUpdateUser(t,id,d){ T(need(t)); const u=users.find(x=>x.id===id); if(d.level) u.level=d.level; if(d.name) u.name=d.name; return {ok:true}; },
+    adminUpdateUser(t,id,d){ const me=need(t); T(me); const u=users.find(x=>x.id===id); if(d.role){ if(id===me.id) throw new Error('나 자신의 역할은 바꿀 수 없어요.'); u.role=d.role; } if(d.level) u.level=d.level; if(d.name) u.name=d.name; return {ok:true}; },
+    adminPins(t){ T(need(t)); return Object.fromEntries(users.map(u=>[u.id,u.pin])); },
+    adminDeleteUser(t,id){ const me=need(t); T(me); if(id===me.id) throw new Error('나 자신은 지울 수 없어요.'); const i=users.findIndex(x=>x.id===id); if(i>=0) users.splice(i,1); posts.forEach(p=>{ if(p.authorId===id) p.deleted=true; }); return {ok:true}; },
+    changeMyPin(t,o,n){ const me=need(t); if(me.pin!==String(o)) throw new Error('지금 비밀번호가 맞지 않아요.'); if(String(n).length<4) throw new Error('새 비밀번호는 4자 이상 써 주세요.'); me.pin=String(n); return {ok:true}; },
+    leaveMe(t,pin){ const me=need(t); if(me.role==='teacher') throw new Error('선생님 계정은 다른 선생님이 정리해 주세요.'); if(me.pin!==String(pin)) throw new Error('비밀번호가 맞지 않아요.'); me.status='left'; me.leftAt=iso(Date.now()); return {ok:true}; },
     adminResetPin(t,id,pin){ T(need(t)); if(String(pin).length<4||/\s/.test(pin)) throw new Error('비밀번호는 띄어쓰기 없이 4자 이상 써 주세요.'); users.find(x=>x.id===id).pin=pin; return {ok:true}; },
     adminSetHidden(t,k,id,h){ T(need(t)); (k==='post'?posts:comments).find(x=>x.id===id).hidden=!!h; return {ok:true}; },
     adminTrash(t){ T(need(t)); return [...posts.filter(p=>p.deleted).map(p=>({kind:'post',id:p.id,authorId:p.authorId,text:p.text,createdAt:p.createdAt})),...comments.filter(c=>c.deleted).map(c=>({kind:'comment',id:c.id,authorId:c.authorId,text:c.text,createdAt:c.createdAt}))]; },
@@ -2430,7 +2467,7 @@ const Demo = (()=>{
 
 /* ---------------- 시작 ---------------- */
 if('serviceWorker' in navigator && location.protocol==='https:' && !GAS){ try{ navigator.serviceWorker.register('sw.js').catch(()=>{}); }catch(e){} }
-{ const m=location.hash.match(/^#u-([a-z0-9_.]+)$/i); if(m) S.prefillId=m[1].toLowerCase(); }
+{ const m=location.hash.match(/^#u-([a-z0-9_.]+)$/i); if(m) S.prefillId=m[1].toLowerCase(); if(location.hash==='#install') setTimeout(installLanding,900); }
 let hiddenAt=0;
 document.addEventListener('visibilitychange',()=>{ if(document.hidden){ hiddenAt=Date.now(); try{ speechSynthesis.cancel(); }catch(e){} } else if(S.me&&hiddenAt&&Date.now()-hiddenAt>20*60e3&&['home','search','profile','post'].includes(S.screen)) refresh(); });
 (async()=>{
